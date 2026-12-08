@@ -9,6 +9,7 @@ const router = Router();
 router.post('/' ,authenticate ,uploadSingleImage, PostsController.createProduct);
 
 //guest
+router.get("/farmer", authenticate, PostsController.getFarmerProducts);
 router.get('/', PostsController.getProducts);
 router.get('/:id', PostsController.getProductById);
 
@@ -18,4 +19,7 @@ router.patch('/:id', authenticate, uploadSingleImage, PostsController.updateProd
 //delete
 router.delete('/:id', authenticate, PostsController.deleteProduct);
 
+
 export default router;
+
+

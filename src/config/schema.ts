@@ -18,6 +18,7 @@ export const orderStatusEnum = pgEnum("order_status", [
   "confirmed",
   "processing",
   "ready_for_pickup",
+  "shipped",
   "completed",
   "cancelled",
 ]);
@@ -68,12 +69,8 @@ export const carts = pgTable("carts", {
 // CART ITEMS
 export const cartItems = pgTable("cart_items", {
   id: serial("id").primaryKey(),
-  cartId: integer("cart_id")
-    .references(() => carts.id)
-    .notNull(),
-  productId: integer("product_id")
-    .references(() => products.id)
-    .notNull(),
+  cartId: integer("cart_id").references(() => carts.id).notNull(),
+  productId: integer("product_id").references(() => products.id).notNull(),
   quantity: integer("quantity").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -99,14 +96,6 @@ export const products = pgTable("products", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// PACKAGE ITEMS
-export const packageItems = pgTable("package_items", {
-  id: serial("id").primaryKey(),
-  packageId: integer("package_id").references(() => products.id).notNull(),
-  productId: integer("product_id").references(() => products.id).notNull(),
-  quantity: decimal("quantity", { precision: 10, scale: 2 }).notNull(),
-});
-
 // ORDERS
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
@@ -116,6 +105,7 @@ export const orders = pgTable("orders", {
   deliveryAddress: text("delivery_address").notNull(),
   status: orderStatusEnum("status").default("pending"),
   orderDate: timestamp("order_date").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // ORDER ITEMS
@@ -123,25 +113,25 @@ export const orderItems = pgTable("order_items", {
   id: serial("id").primaryKey(),
   orderId: integer("order_id").references(() => orders.id).notNull(),
   productId: integer("product_id").references(() => products.id).notNull(),
+  farmerId: integer("farmer_id").references(() => usersTable.id).notNull(),
+  productName: varchar("product_name", { length: 150 }).notNull(),
   quantity: integer("quantity").notNull(),
-  price: decimal("price", { precision: 12, scale: 2 }).notNull(),
-  subtotal: decimal("subtotal", { precision: 12, scale: 2 }).notNull(),
+  price: decimal("price", {precision: 12,scale: 2,}).notNull(),
+  subtotal: decimal("subtotal", {precision: 12,scale: 2,}).notNull(),
+  status: orderStatusEnum("status").default("pending").notNull(),
 });
 
 // PAYMENTS
 export const payments = pgTable("payments", {
   id: serial("id").primaryKey(),
-  orderId: integer("order_id")
-    .references(() => orders.id)
-    .notNull(),
-  paymentMethod: varchar("payment_method", { length: 50 }).notNull(),
-  amount: decimal("amount", {
-    precision: 12,
-    scale: 2,
-  }).notNull(),
-  status: paymentStatusEnum("status")
-    .default("pending")
-    .notNull(),
+  orderId: integer("order_id").references(() => orders.id).notNull().unique(),
+  paymentMethod: varchar("payment_method", { length: 50 }).default("midtrans_snap").notNull(),
+  amount: decimal("amount", {precision: 12,scale: 2,}).notNull(),
+  snapToken: text("snap_token"),
+  redirectUrl: text("redirect_url"),
+  transactionId: varchar("transaction_id", { length: 150 }),
+  paymentType: varchar("payment_type", { length: 50 }),
+  status: paymentStatusEnum("status").default("pending").notNull(),
   paymentDate: timestamp("payment_date"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
