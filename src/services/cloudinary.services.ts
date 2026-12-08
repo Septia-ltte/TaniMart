@@ -8,7 +8,7 @@ export const uploadToCloudinary = (
 
         const uploadStream = cloudinary.uploader.upload_stream(
             {
-                folder: "savorafood",
+                folder: "TaniMart",
                 resource_type: "image",
             },
             (error, result) => {
@@ -22,6 +22,7 @@ export const uploadToCloudinary = (
         uploadStream.end(fileBuffer);
     });
 };
+
 
 export const deleteFromCloudinary = (
     publicId: string
