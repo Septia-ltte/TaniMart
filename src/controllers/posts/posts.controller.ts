@@ -1,6 +1,7 @@
 import "multer";
 import { Request, Response } from "express";
 import { createPostSchema, productIdSchema, updateProductParamsSchema, updateProductSchema } from "../../validation/posts.validation";
+import { AuthRequest } from "../../middleware/auth.middleware";
 import { db } from "../../config/db";
 import { products } from "../../config/schema";
 import { eq, desc, and } from "drizzle-orm";
@@ -8,13 +9,15 @@ import { deleteFromCloudinary, uploadToCloudinary } from "../../services/cloudin
 
 export class PostController {
 
-    // CREATE
     createProduct = async (req: Request, res: Response) => {
         try {
+
+            const authreq = req as AuthRequest;
+            const farmerId = authreq.user!.id;
+
             const validateData = createPostSchema.parse(req.body);
 
             const {
-                farmerId,
                 categoryId,
                 title,
                 description,
@@ -152,6 +155,36 @@ export class PostController {
         }
     };
 
+    // GET PRODUK MILIK PETANI YANG LOGIN
+    getFarmerProducts = async (req: Request, res: Response) => {
+        try {
+            const authReq = req as AuthRequest;
+            const farmerId = authReq.user!.id;
+
+            const farmerProducts = await db
+                .select()
+                .from(products)
+                .where(eq(products.farmerId, farmerId))
+                .orderBy(desc(products.createdAt));
+
+            return res.status(200).json({
+                success: true,
+                message: "Berhasil mengambil produk petani",
+                data: {
+                    products: farmerProducts
+                }
+            });
+
+        } catch (error: any) {
+            console.log("Get farmer products error:", error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Gagal mengambil produk petani",
+                error: error.message
+            });
+        }
+    };
 
     // UPDATE
     updateProduct = async (req: Request, res: Response) => {
