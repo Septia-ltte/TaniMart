@@ -6,5 +6,6 @@ import { isAdmin } from "../../middleware/Admin.middleware";
 const router = Router();
 
 router.post("/", authenticate, isAdmin, FarmerController.createFarmer);
+router.get("/", authenticate, isAdmin, FarmerController.getFarmers);
 
 export default router;
