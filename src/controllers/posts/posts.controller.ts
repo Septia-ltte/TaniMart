@@ -3,7 +3,7 @@ import { Request, Response } from "express";
 import { createPostSchema, productIdSchema, updateProductParamsSchema, updateProductSchema } from "../../validation/posts.validation";
 import { AuthRequest } from "../../middleware/auth.middleware";
 import { db } from "../../config/db";
-import { products } from "../../config/schema";
+import { products, usersTable } from "../../config/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { deleteFromCloudinary, uploadToCloudinary } from "../../services/cloudinary.services";
 
@@ -85,12 +85,32 @@ export class PostController {
         }
     };
 
+
     // GET ALL
     getProducts = async (req: Request, res: Response) => {
         try {
             const allProducts = await db
-                .select()
+                .select({
+                    id: products.id,
+                    farmerId: products.farmerId,
+                    farmerName: usersTable.username,
+                    categoryId: products.categoryId,
+                    title: products.title,
+                    description: products.description,
+                    imageUrl: products.imageUrl,
+                    imagePublicId: products.imagePublicId,
+                    type: products.type,
+                    price: products.price,
+                    stock: products.stock,
+                    unit: products.unit,
+                    harvestDate: products.harvestDate,
+                    preOrder: products.preOrder,
+                    status: products.status,
+                    createdAt: products.createdAt,
+                    updatedAt: products.updatedAt,
+                })
                 .from(products)
+                .leftJoin(usersTable, eq(products.farmerId, usersTable.id))
                 .where(eq(products.status, "published"))
                 .orderBy(desc(products.createdAt));
 
