@@ -88,6 +88,7 @@ class OrderController {
                             json_build_object(
                                 'id', ${orderItems.id},
                                 'productId', ${orderItems.productId},
+                                'farmerId', ${orderItems.farmerId},
                                 'productName', ${orderItems.productName},
                                 'imageUrl', ${products.imageUrl},
                                 'quantity', ${orderItems.quantity},
