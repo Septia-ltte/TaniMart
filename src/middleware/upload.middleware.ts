@@ -9,6 +9,9 @@ export const uploadSingleImage = multer({
     },
 
     fileFilter: (req, file, cb) => {
+        console.log("FILE NAME:", file.originalname);
+        console.log("MIME TYPE:", file.mimetype);
+
         const allowedTypes = [
             "image/jpeg",
             "image/png",
